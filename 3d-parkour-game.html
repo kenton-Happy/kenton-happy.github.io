@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 小猫跑酷大冒险</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #B8E0F5;
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+        }
+        #canvas { 
+            display: block; 
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #settingsBtn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.9), rgba(118,75,162,0.9));
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1100;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
+            font-size: 16px;
+            border: none;
+            display: block;
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 50%; 
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(255,168,101,0.95), rgba(255,107,107,0.95));
+            color: #fff;
+            padding: 50px 60px;
+            text-align: center;
+            z-index: 1000;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 3px solid rgba(255,255,255,0.3);
+            max-width: 500px;
+        }
+        #startScreen h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.4);
+        }
+        #startScreen .tip {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        #settingsPanel {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(102,126,234,0.98), rgba(118,75,162,0.98));
+            color: #fff;
+            padding: 40px 50px;
+            display: none;
+            z-index: 2000;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 3px solid rgba(255,255,255,0.3);
+            max-width: 450px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        #settingsPanel h2 {
+            font-size: 32px;
+            margin-bottom: 25px;
+            color: #FFD700;
+            text-align: center;
+        }
+        #settingsPanel .section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        #settingsPanel .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #FFE4B5;
+        }
+        #settingsPanel .control-item {
+            font-size: 16px;
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        #settingsPanel .music-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 3px;
+            transition: all 0.2s;
+        }
+        #settingsPanel .music-btn:hover {
+            background: rgba(255,255,255,0.35);
+        }
+        #settingsPanel input[type="range"] {
+            width: 150px;
+            margin: 10px 0;
+        }
+        
+        .accordion {
+            margin-bottom: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.1);
+        }
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .accordion-header:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .accordion-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FFE4B5;
+        }
+        .accordion-arrow {
+            font-size: 12px;
+            transition: transform 0.3s;
+            color: #fff;
+        }
+        .accordion-header.active .accordion-arrow {
+            transform: rotate(180deg);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 20px;
+        }
+        .accordion-content.active {
+            max-height: 300px;
+            padding: 15px 20px;
+        }
+        #settingsPanel label {
+            color: #fff;
+            font-size: 14px;
+            display: block;
+            margin-top: 8px;
+        }
+        #settingsPanel .close-btn {
+            display: none;
+        }
+        #settingsPanel .close-x-btn {
+            background: none;
+            color: #666;
+            border: none;
+            padding: 5px 10px;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        #settingsPanel .close-x-btn:hover {
+            background: #eee;
+            color: #333;
+        }
+        #settingsPanel .musicStatus {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+            border: none;
+            padding: 16px 45px;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 30px;
+            box-shadow: 0 8px 25px rgba(240,147,251,0.5);
+            transition: all 0.2s ease;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(240,147,251,0.7);
+        }
+
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            background: linear-gradient(135deg, rgba(255,107,107,0.85), rgba(255,165,114,0.85));
+            padding: 18px 28px;
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            z-index: 100;
+            display: none;
+        }
+        .hud .row { margin: 6px 0; display: flex; align-items: center; gap: 10px; }
+        .hud .label { opacity: 0.95; }
+        .hud .value { color: #FFD700; font-size: 26px; min-width: 80px; }
+
+        #gameOver {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, rgba(102,126,234,0.95), rgba(118,75,162,0.95));
+            color: #fff;
+            padding: 50px 70px;
+            text-align: center;
+            display: none;
+            z-index: 1000;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        #gameOver h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.4);
+            white-space: nowrap;
+        }
+        #gameOver .final-score {
+            font-size: 22px;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        #gameOver .final-score span {
+            color: #FFD700;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        #gameOver .high-score {
+            font-size: 18px;
+            color: #aaa;
+            margin-top: 15px;
+        }
+
+        #newRecord {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        #newRecord h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        #newRecord .record-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 24px;
+            z-index: 500;
+        }
+        .loading .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top-color: #FFD700;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes popIn {
+            0% { opacity: 0; transform: translate(-50%,-50%) scale(0.6); }
+            100% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <audio id="bgMusic" loop preload="auto"></audio>
+    <input type="file" id="musicFileInput" accept="audio/*" onchange="loadMusicFile(this)" style="display:none;">
+
+    <button id="settingsBtn" onclick="toggleSettings()">⚙️ 设置</button>
+
+    <div id="startScreen">
+        <h1>🐱 小猫跑酷大冒险</h1>
+        <p class="tip">点击「开始游戏」开启冒险！</p>
+        <p class="tip" style="font-size:13px;opacity:0.75;">💡 点击右上角设置按钮查看游戏操作说明</p>
+        <button class="btn" onclick="startGame()">开始游戏 🚀</button>
+    </div>
+
+    <div id="settingsPanel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>⚙️ 设置</h2>
+            <button class="close-x-btn" onclick="toggleSettings()">✕</button>
+        </div>
+        
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion('controls')">
+                <span class="accordion-title">🎮 游戏操作</span>
+                <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content" id="controls">
+                <div class="control-item">← → 或 A D：左右切换轨道</div>
+                <div class="control-item">空格键：跳跃躲避红色障碍</div>
+                <div class="control-item">↓ 或 S：滑铲通过门形障碍</div>
+                <div class="control-item">💰 收集金币获得额外分数</div>
+            </div>
+        </div>
+        
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion('rules')">
+                <span class="accordion-title">📖 游戏规则</span>
+                <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content" id="rules">
+                <div class="control-item">• 小猫会自动向前奔跑</div>
+                <div class="control-item">• 躲避红色方块障碍物</div>
+                <div class="control-item">• 滑铲通过棕色门形障碍</div>
+                <div class="control-item">• 收集金币增加分数</div>
+                <div class="control-item">• 跑得越久分数越高</div>
+                <div class="control-item">• 撞到障碍物游戏结束</div>
+            </div>
+        </div>
+        
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion('music')">
+                <span class="accordion-title">🎵 背景音乐</span>
+                <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content" id="music">
+                <button class="music-btn" id="playPauseBtn" onclick="toggleMusic()">🎵 播放</button>
+                <button class="music-btn" id="replayBtn" onclick="replayMusic()">🔄 重播</button>
+                <button class="music-btn" id="uploadBtn" onclick="document.getElementById('musicFileInput').click()">📁 上传音乐</button>
+                <label>🔊 音量</label>
+                <input type="range" id="volumeSlider" min="0" max="100" value="50" onchange="setVolume(this.value)">
+                <div class="musicStatus" id="musicStatus">未加载音乐</div>
+            </div>
+        </div>
+        
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion('character')">
+                <span class="accordion-title">🎭 角色选择</span>
+                <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content" id="character">
+                <div style="margin-bottom: 10px;">
+                    <button class="music-btn" id="catBtn" onclick="changeCharacter('cat')" style="width: 120px;">🐱 小猫</button>
+                    <button class="music-btn" id="studentBtn" onclick="changeCharacter('student')" style="width: 120px;">👦 学生</button>
+                </div>
+                <div id="characterStatus" style="font-size: 12px; opacity: 0.9;">当前角色：🐱 小猫</div>
+            </div>
+        </div>
+        
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion('about')">
+                <span class="accordion-title">ℹ️ 关于</span>
+                <span class="accordion-arrow">▼</span>
+            </div>
+            <div class="accordion-content" id="about">
+                <div style="padding: 10px;">
+                    <p style="margin: 0; font-size: 14px;">作者：刘思源</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hud" id="hud">
+        <div class="row"><span class="label">🏆 分数</span><span class="value" id="score">0</span></div>
+        <div class="row"><span class="label">💰 金币</span><span class="value" id="coins">0</span></div>
+        <div class="row"><span class="label">👑 最高分</span><span class="value" id="highScoreHud">0</span></div>
+    </div>
+
+    <div id="gameOver">
+        <h2>💥 游戏结束！</h2>
+        <div class="final-score">
+            最终分数：<span id="finalScore">0</span><br>
+            收集金币：<span id="finalCoins">0</span>
+        </div>
+        <div class="high-score">
+            🏆 最高分：<span id="highScore">0</span>
+        </div>
+        <button class="btn" onclick="restart()">再来一局 🔄</button>
+    </div>
+
+    <div id="newRecord">
+        <h2>🎉 恭喜打破纪录！🎉</h2>
+        <div class="record-score">🏆 <span id="newRecordScore">0</span> 分</div>
+        <button class="btn" onclick="closeNewRecord()">太棒了！</button>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div><br>
+        加载中...
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 动画状态机
+        const AnimState = { IDLE: 'idle', RUN: 'run', JUMP: 'jump', SLIDE: 'slide' };
+        let currentAnimState = AnimState.IDLE;
+        let animTime = 0;
+        const RUN_SPEED = 2.5;
+
+        let scene, camera, renderer;
+        let cat, ground, skyMesh, farSkyMesh;
+        let score = 0, coins = 0, speed = 0.03;
+        let lane = 1;
+        let isJumping = false, jumpVel = 0, jumpStartFrame = 0;
+        let isSliding = false, slideTimer = 0;
+        let breathPhase = 0;
+        let obstacles = [], coinsList = [], trees = [], hills = [];
+        let keys = {};
+        let gameRunning = false;
+        let frameCount = 0;
+        let canMoveLeft = true, canMoveRight = true;
+        let groundOffset = 0;
+        const lanes = [-1.8, 0, 1.8];
+
+        let bgMusic = null;
+        let isMusicPlaying = false;
+        
+        let currentCharacter = 'cat';
+        const characterTypes = ['cat', 'student'];
+
+        function initMusic() {
+            bgMusic = document.getElementById('bgMusic');
+            const savedVolume = localStorage.getItem('catRunnerVolume') || '50';
+            bgMusic.volume = parseInt(savedVolume) / 100;
+            document.getElementById('volumeSlider').value = savedVolume;
+            loadSavedMusic();
+        }
+
+        function loadSavedMusic() {
+            const savedMusic = localStorage.getItem('catRunnerMusic');
+            const savedMusicName = localStorage.getItem('catRunnerMusicName');
+            if (savedMusic) {
+                bgMusic.src = savedMusic;
+                bgMusic.load();
+                document.getElementById('musicStatus').textContent = '已加载: ' + (savedMusicName || '已保存音乐');
+            }
+        }
+
+        function saveMusicToStorage(url, fileName) {
+            localStorage.setItem('catRunnerMusic', url);
+            localStorage.setItem('catRunnerMusicName', fileName);
+        }
+
+        function toggleMusic() {
+            if (!bgMusic || !bgMusic.src) {
+                document.getElementById('musicStatus').textContent = '请先上传音乐文件';
+                return;
+            }
+            
+            const btn = document.getElementById('playPauseBtn');
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                btn.textContent = '🎵 播放';
+                btn.classList.remove('active');
+                document.getElementById('musicStatus').textContent = '已暂停';
+            } else {
+                bgMusic.play().catch(e => {
+                    document.getElementById('musicStatus').textContent = '播放失败: ' + e.message;
+                });
+                btn.textContent = '⏸️ 暂停';
+                btn.classList.add('active');
+                document.getElementById('musicStatus').textContent = '正在播放';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function loadMusicFile(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const base64Url = e.target.result;
+                    bgMusic.src = base64Url;
+                    bgMusic.load();
+                    document.getElementById('musicStatus').textContent = '已加载: ' + file.name.substring(0, 15);
+                    saveMusicToStorage(base64Url, file.name);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function setVolume(value) {
+            localStorage.setItem('catRunnerVolume', value);
+            if (bgMusic) {
+                bgMusic.volume = value / 100;
+            }
+        }
+
+        function replayMusic() {
+            if (!bgMusic || !bgMusic.src) {
+                document.getElementById('musicStatus').textContent = '请先上传音乐文件';
+                return;
+            }
+            bgMusic.currentTime = 0;
+            if (!isMusicPlaying) {
+                toggleMusic();
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const startScreen = document.getElementById('startScreen');
+            const settingsBtn = document.getElementById('settingsBtn');
+            
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                startScreen.style.display = 'block';
+                settingsBtn.style.display = 'block';
+            } else {
+                panel.style.display = 'block';
+                startScreen.style.display = 'none';
+                settingsBtn.style.display = 'none';
+            }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const header = content.parentElement.querySelector('.accordion-header');
+            
+            content.classList.toggle('active');
+            header.classList.toggle('active');
+        }
+
+        function makeTexture(drawFn, w, h) {
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            drawFn(ctx, w, h);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function roadTexture() {
+            return makeTexture((ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#3a3a42');
+                grad.addColorStop(0.5, '#525260');
+                grad.addColorStop(1, '#3a3a42');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                ctx.strokeStyle = '#FFC107';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(0, 10); ctx.lineTo(w, 10);
+                ctx.moveTo(0, h-10); ctx.lineTo(w, h-10);
+                ctx.stroke();
+                
+                ctx.setLineDash([50, 30]);
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 4;
+                for (let i = 1; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, (h / 3) * i);
+                    ctx.lineTo(w, (h / 3) * i);
+                    ctx.stroke();
+                }
+            }, 512, 512);
+        }
+
+        function grassTexture() {
+            return makeTexture((ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#4a7c3a');
+                grad.addColorStop(0.5, '#5c9448');
+                grad.addColorStop(1, '#4a7c3a');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                for (let i = 0; i < 600; i++) {
+                    const y = Math.random() * h;
+                    ctx.strokeStyle = `rgba(${40 + Math.random()*50},${90 + Math.random()*80},${30 + Math.random()*40},0.5)`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.random() * w, y + 4);
+                    ctx.quadraticCurveTo(Math.random() * w, y + 2, Math.random() * w, y);
+                    ctx.stroke();
+                }
+            }, 512, 512);
+        }
+
+        function skyTexture() {
+            return makeTexture((ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#4A90D9');
+                grad.addColorStop(0.5, '#B8E0F5');
+                grad.addColorStop(1, '#FFE4C4');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                for (let i = 0; i < 8; i++) {
+                    ctx.fillStyle = `rgba(255,255,255,${0.5 + Math.random() * 0.3})`;
+                    for (let j = 0; j < 5; j++) {
+                        ctx.beginPath();
+                        ctx.arc(Math.random() * w, Math.random() * h * 0.5, 20 + Math.random() * 30, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }, 512, 256);
+        }
+
+        let roadTex, grassTex, skyTex;
+
+        function init() {
+            roadTex = roadTexture();
+            grassTex = grassTexture();
+            skyTex = skyTexture();
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xB8E0F5, 0.02);
+
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
+            camera.position.set(0, 3.5, 6);
+            camera.lookAt(0, 1.5, -5);
+
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas'), antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.setClearColor(0xB8E0F5);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight.position.set(8, 25, 12);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.left = -20;
+            dirLight.shadow.camera.right = 20;
+            dirLight.shadow.camera.top = 20;
+            dirLight.shadow.camera.bottom = -20;
+            scene.add(dirLight);
+
+            createBackground();
+            createGround();
+            const savedCharacter = localStorage.getItem('catRunnerCharacter') || 'cat';
+            currentCharacter = savedCharacter;
+            if (savedCharacter === 'student') {
+                createStudent();
+            } else {
+                createCat();
+            }
+            initScenery();
+
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('keyup', onKeyUp);
+            window.addEventListener('resize', onResize);
+
+            document.getElementById('loading').style.display = 'none';
+            initMusic();
+            renderer.render(scene, camera);
+            animateIdle();
+            
+            const savedHighScore = localStorage.getItem('catRunnerHighScore') || '0';
+            document.getElementById('highScoreHud').textContent = savedHighScore;
+        }
+
+        function createBackground() {
+            const skyGeo = new THREE.PlaneGeometry(200, 100);
+            const skyMat = new THREE.MeshBasicMaterial({ map: skyTex });
+            skyMesh = new THREE.Mesh(skyGeo, skyMat);
+            skyMesh.position.set(0, 30, 20);
+            scene.add(skyMesh);
+
+            farSkyMesh = new THREE.Mesh(skyGeo, skyMat);
+            farSkyMesh.position.set(0, 30, -80);
+            scene.add(farSkyMesh);
+
+            function createHill() {
+                const hillGroup = new THREE.Group();
+                
+                const peakCount = 3 + Math.floor(Math.random() * 3);
+                const colors = [0x3D5A3D, 0x4A6F4A, 0x5A7F5A, 0x4D6B4D];
+                
+                for (let j = 0; j < peakCount; j++) {
+                    const baseRadius = 3 + Math.random() * 4;
+                    const height = 2 + Math.random() * 3;
+                    
+                    const hillGeo = new THREE.ConeGeometry(baseRadius, height, 8);
+                    const hillMat = new THREE.MeshBasicMaterial({ 
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        transparent: true, 
+                        opacity: 0.5 + Math.random() * 0.3 
+                    });
+                    const hill = new THREE.Mesh(hillGeo, hillMat);
+                    
+                    hill.rotation.z = Math.random() * Math.PI * 0.2 - 0.1;
+                    
+                    const offsetX = (j - peakCount / 2) * (baseRadius * 1.5) + (Math.random() - 0.5) * 3;
+                    const offsetZ = (Math.random() - 0.5) * 2;
+                    hill.position.set(offsetX, height / 2 - 0.5, offsetZ);
+                    hillGroup.add(hill);
+                    
+                    if (Math.random() > 0.5) {
+                        const snowGeo = new THREE.ConeGeometry(baseRadius * 0.3, height * 0.25, 6);
+                        const snowMat = new THREE.MeshBasicMaterial({ 
+                            color: 0xF5F5F5, 
+                            transparent: true, 
+                            opacity: 0.7 + Math.random() * 0.2 
+                        });
+                        const snow = new THREE.Mesh(snowGeo, snowMat);
+                        snow.position.set(offsetX, height - height * 0.1, offsetZ);
+                        hillGroup.add(snow);
+                    }
+                }
+                
+                return hillGroup;
+            }
+
+            for (let i = 0; i < 5; i++) {
+                const hill = createHill();
+                const side = Math.random() > 0.5 ? 1 : -1;
+                hill.position.set(side * (28 + Math.random() * 12), 0, -30 - i * 40);
+                hills.push(hill);
+                scene.add(hill);
+            }
+        }
+
+        function createGround() {
+            const totalLength = 2000;
+            const roadWidth = 5.4;
+
+            const roadGeo = new THREE.PlaneGeometry(roadWidth, totalLength);
+            roadGeo.rotateX(-Math.PI / 2);
+            ground = new THREE.Mesh(roadGeo, new THREE.MeshLambertMaterial({ map: roadTex }));
+            ground.position.set(0, 0.01, 50);
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            roadTex.repeat.set(1, totalLength / 50);
+            roadTex.wrapT = THREE.RepeatWrapping;
+
+            const grassGeo = new THREE.PlaneGeometry(10, totalLength);
+            
+            const leftGrass = new THREE.Mesh(grassGeo, new THREE.MeshLambertMaterial({ map: grassTex }));
+            leftGrass.rotateX(-Math.PI / 2);
+            leftGrass.position.set(-roadWidth/2 - 5, 0, 50);
+            leftGrass.receiveShadow = true;
+            scene.add(leftGrass);
+
+            const rightGrass = new THREE.Mesh(grassGeo, new THREE.MeshLambertMaterial({ map: grassTex }));
+            rightGrass.rotateX(-Math.PI / 2);
+            rightGrass.position.set(roadWidth/2 + 5, 0, 50);
+            rightGrass.receiveShadow = true;
+            scene.add(rightGrass);
+
+            grassTex.repeat.set(1, totalLength / 40);
+            grassTex.wrapT = THREE.RepeatWrapping;
+        }
+
+        function createCat() {
+            cat = new THREE.Group();
+
+            const bodyGeo = new THREE.SphereGeometry(0.55, 24, 20);
+            bodyGeo.scale(1.2, 0.85, 1.6);
+            const body = new THREE.Mesh(bodyGeo, new THREE.MeshLambertMaterial({ color: 0xFF9F43 }));
+            body.position.set(0, 0.7, 0);
+            body.castShadow = true;
+            cat.add(body);
+
+            const head = new THREE.Group();
+            head.position.set(0, 1.3, -0.6);
+            cat.add(head);
+
+            const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 20), new THREE.MeshLambertMaterial({ color: 0xFF9F43 }));
+            headSphere.castShadow = true;
+            head.add(headSphere);
+
+            const eyeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+            const eyeWhiteL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), eyeWhiteMat);
+            eyeWhiteL.position.set(-0.15, 0.08, -0.38);
+            eyeWhiteL.scale.set(1, 1, 0.3);
+            head.add(eyeWhiteL);
+            const eyeWhiteR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), eyeWhiteMat);
+            eyeWhiteR.position.set(0.15, 0.08, -0.38);
+            eyeWhiteR.scale.set(1, 1, 0.3);
+            head.add(eyeWhiteR);
+
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+            const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), pupilMat);
+            pupilL.position.set(-0.15, 0.08, -0.45);
+            head.add(pupilL);
+            const pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), pupilMat);
+            pupilR.position.set(0.15, 0.08, -0.45);
+            head.add(pupilR);
+
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), new THREE.MeshLambertMaterial({ color: 0xFF69B4 }));
+            nose.position.set(0, -0.05, -0.45);
+            nose.scale.set(1.2, 0.8, 0.7);
+            head.add(nose);
+
+            function createLeg(x, z) {
+                const leg = new THREE.Group();
+                const upper = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshLambertMaterial({ color: 0xFF9F43 }));
+                upper.scale.set(1, 1.5, 1);
+                upper.position.set(0, 0.15, 0);
+                leg.add(upper);
+                const lower = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshLambertMaterial({ color: 0xFF9F43 }));
+                lower.scale.set(0.9, 1.3, 0.9);
+                lower.position.set(0, -0.25, 0);
+                leg.add(lower);
+                const paw = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshLambertMaterial({ color: 0xFFE4B5 }));
+                paw.position.set(0, -0.4, -0.05);
+                paw.scale.set(1.1, 0.6, 1.3);
+                leg.add(paw);
+                leg.position.set(x, 0.55, z);
+                return leg;
+            }
+
+            const legs = [
+                createLeg(-0.25, -0.55),
+                createLeg(0.25, -0.55),
+                createLeg(-0.25, 0.55),
+                createLeg(0.25, 0.55)
+            ];
+            legs.forEach(l => cat.add(l));
+
+            cat.userData = { isCat: true, legs, head, body };
+            cat.position.set(lanes[lane], 0, 0);
+            scene.add(cat);
+        }
+
+        function createStudent() {
+            cat = new THREE.Group();
+
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshLambertMaterial({ color: 0x4A90D9 }));
+            body.position.set(0, 1.42, 0.2);
+            body.scale.set(0.9, 1.1, 0.7);
+            body.castShadow = true;
+            body.renderOrder = 1;
+            cat.add(body);
+
+            const head = new THREE.Group();
+            head.position.set(0, 1.5, 0.15);
+            cat.add(head);
+
+            const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshLambertMaterial({ color: 0xFDBF6F }));
+            headSphere.castShadow = true;
+            head.add(headSphere);
+
+            const eyeWhiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+            const eyeWhiteL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeWhiteMat);
+            eyeWhiteL.position.set(-0.12, 0.06, -0.32);
+            eyeWhiteL.scale.set(1, 1, 0.3);
+            head.add(eyeWhiteL);
+            const eyeWhiteR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeWhiteMat);
+            eyeWhiteR.position.set(0.12, 0.06, -0.32);
+            eyeWhiteR.scale.set(1, 1, 0.3);
+            head.add(eyeWhiteR);
+
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+            const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), pupilMat);
+            pupilL.position.set(-0.12, 0.06, -0.35);
+            head.add(pupilL);
+            const pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), pupilMat);
+            pupilR.position.set(0.12, 0.06, -0.35);
+            head.add(pupilR);
+
+            const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshLambertMaterial({ color: 0xE07B7B }));
+            mouth.position.set(0, -0.06, -0.33);
+            mouth.scale.set(1.2, 0.6, 0.5);
+            head.add(mouth);
+
+            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshLambertMaterial({ color: 0x4A3728 }));
+            hair.position.set(0, 0.15, 0);
+            hair.scale.set(1, 0.7, 1);
+            head.add(hair);
+
+            function createStudentLeg(x, z) {
+                const leg = new THREE.Group();
+                leg.userData.isLeg = true;
+                leg.userData.isFront = z > 0;
+                
+                const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.32, 8), new THREE.MeshLambertMaterial({ color: 0x333366 }));
+                thigh.position.set(0, 0.16, 0);
+                thigh.rotation.z = z > 0 ? 0.15 : -0.15;
+                leg.add(thigh);
+                
+                const knee = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshLambertMaterial({ color: 0x2A2A5A }));
+                knee.position.set(0, -0.01, 0);
+                leg.add(knee);
+                
+                const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.32, 8), new THREE.MeshLambertMaterial({ color: 0x333366 }));
+                shin.position.set(0, -0.17, 0);
+                leg.add(shin);
+                
+                const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshLambertMaterial({ color: 0x2A2A5A }));
+                ankle.position.set(0, -0.34, 0);
+                leg.add(ankle);
+                
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.05, 0.22), new THREE.MeshLambertMaterial({ color: 0x222222 }));
+                foot.position.set(0, -0.4, -0.1);
+                leg.add(foot);
+                
+                const sole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.24), new THREE.MeshLambertMaterial({ color: 0x1a1a1a }));
+                sole.position.set(0, -0.44, -0.1);
+                leg.add(sole);
+                
+                leg.position.set(x, 0.58, z * 0.5 - 0.3);
+                leg.renderOrder = 0;
+                return leg;
+            }
+
+            cat.add(createStudentLeg(-0.14, 1));
+            cat.add(createStudentLeg(0.14, 1));
+
+            function createStudentArm(x) {
+                const arm = new THREE.Group();
+                
+                const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.3, 8), new THREE.MeshLambertMaterial({ color: 0xFDBF6F }));
+                upperArm.position.set(0, 0.15, 0);
+                arm.add(upperArm);
+                
+                const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshLambertMaterial({ color: 0xF0D0B0 }));
+                elbow.position.set(0, -0.01, 0);
+                arm.add(elbow);
+                
+                const forearmGroup = new THREE.Group();
+                forearmGroup.position.set(0, -0.01, 0);
+                forearmGroup.rotation.x = 0.8;
+                arm.add(forearmGroup);
+                
+                const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 8), new THREE.MeshLambertMaterial({ color: 0xFDBF6F }));
+                forearm.position.set(0, -0.14, 0);
+                forearmGroup.add(forearm);
+                
+                const wrist = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshLambertMaterial({ color: 0xF0D0B0 }));
+                wrist.position.set(0, -0.29, 0);
+                forearmGroup.add(wrist);
+                
+                const palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshLambertMaterial({ color: 0xFDBF6F }));
+                palm.position.set(0, -0.35, 0);
+                palm.scale.set(1.1, 0.7, 0.8);
+                forearmGroup.add(palm);
+                
+                for (let i = 0; i < 5; i++) {
+                    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.012, 0.07, 6), new THREE.MeshLambertMaterial({ color: 0xFDBF6F }));
+                    const angle = (i - 2) * 0.2;
+                    finger.position.set(Math.sin(angle) * 0.04, -0.37, Math.cos(angle) * 0.05);
+                    finger.rotation.z = angle;
+                    forearmGroup.add(finger);
+                }
+                
+                arm.position.set(x, 1.05, 0.2);
+                arm.userData.forearm = forearmGroup;
+                return arm;
+            }
+
+            const leftArm = createStudentArm(-0.4);
+            const rightArm = createStudentArm(0.4);
+            cat.add(leftArm);
+            cat.add(rightArm);
+
+            const skateboard = new THREE.Group();
+            const boardGeo = new THREE.BoxGeometry(1.2, 0.06, 0.45);
+            const board = new THREE.Mesh(boardGeo, new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
+            board.position.set(0, 0, 0);
+            skateboard.add(board);
+            
+            const stripeGeo = new THREE.BoxGeometry(1.15, 0.07, 0.02);
+            const stripe1 = new THREE.Mesh(stripeGeo, new THREE.MeshLambertMaterial({ color: 0xFF0000 }));
+            stripe1.position.set(0, 0.005, 0.15);
+            skateboard.add(stripe1);
+            const stripe2 = new THREE.Mesh(stripeGeo, new THREE.MeshLambertMaterial({ color: 0x00FF00 }));
+            stripe2.position.set(0, 0.005, -0.15);
+            skateboard.add(stripe2);
+            
+            const wheelGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.12, 8);
+            const wheelMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
+            const wheel1 = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel1.rotation.x = Math.PI / 2;
+            wheel1.position.set(0.52, -0.03, 0.25);
+            skateboard.add(wheel1);
+            const wheel2 = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel2.rotation.x = Math.PI / 2;
+            wheel2.position.set(0.52, -0.03, -0.25);
+            skateboard.add(wheel2);
+            const wheel3 = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel3.rotation.x = Math.PI / 2;
+            wheel3.position.set(-0.52, -0.03, 0.25);
+            skateboard.add(wheel3);
+            const wheel4 = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel4.rotation.x = Math.PI / 2;
+            wheel4.position.set(-0.52, -0.03, -0.25);
+            skateboard.add(wheel4);
+            
+            skateboard.position.set(0, -0.15, 0);
+            skateboard.visible = true;
+            skateboard.userData.isSkateboard = true;
+            cat.add(skateboard);
+
+            cat.userData.isStudent = true;
+            cat.userData.legs = cat.children.filter(c => c.userData.isLeg);
+            cat.userData.arms = [leftArm, rightArm];
+            cat.userData.skateboard = skateboard;
+            cat.userData.head = head;
+            cat.userData.body = body;
+
+            cat.position.set(lanes[lane], 0, 0);
+            scene.add(cat);
+        }
+
+        function changeCharacter(type) {
+            if (cat) {
+                scene.remove(cat);
+            }
+            currentCharacter = type;
+            localStorage.setItem('catRunnerCharacter', type);
+            
+            if (type === 'student') {
+                createStudent();
+                document.getElementById('characterStatus').textContent = '当前角色：👦 学生';
+            } else {
+                createCat();
+                document.getElementById('characterStatus').textContent = '当前角色：🐱 小猫';
+            }
+            
+            if (gameRunning) {
+                cat.position.set(lanes[lane], 0, 0);
+            }
+        }
+
+        function initScenery() {
+            for (let i = 0; i < 6; i++) {
+                createTree(-8 - Math.random() * 6, 30 - i * 25);
+                createTree(8 + Math.random() * 6, 30 - i * 25);
+            }
+        }
+
+        function createTree(x, z) {
+            const tree = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 1.5, 8), new THREE.MeshLambertMaterial({ color: 0x8B4513 }));
+            trunk.position.y = 0.75;
+            tree.add(trunk);
+            const crown = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), new THREE.MeshLambertMaterial({ color: 0x4CAF50 }));
+            crown.position.y = 1.8;
+            crown.scale.y = 1.2;
+            tree.add(crown);
+            tree.position.set(x, 0, z);
+            scene.add(tree);
+            trees.push(tree);
+        }
+
+        function createObstacle() {
+            const laneIdx = Math.floor(Math.random() * 3);
+            const group = new THREE.Group();
+            
+            if (Math.random() > 0.5) {
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), new THREE.MeshLambertMaterial({ color: 0xFF3B3B }));
+                box.position.y = 0.425;
+                box.castShadow = true;
+                group.add(box);
+            } else {
+                createGateObstacle(group, laneIdx);
+            }
+            
+            group.position.set(lanes[laneIdx], 0, -75);
+            scene.add(group);
+            obstacles.push(group);
+        }
+
+        function createGateObstacle(group, laneIdx) {
+            const frameGeo = new THREE.BoxGeometry(0.1, 1.5, 0.9);
+            const frameMat = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+            
+            const leftFrame = new THREE.Mesh(frameGeo, frameMat);
+            leftFrame.position.set(-0.35, 0.75, 0);
+            leftFrame.castShadow = true;
+            group.add(leftFrame);
+            
+            const rightFrame = new THREE.Mesh(frameGeo, frameMat);
+            rightFrame.position.set(0.35, 0.75, 0);
+            rightFrame.castShadow = true;
+            group.add(rightFrame);
+            
+            const topFrame = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 0.9), frameMat);
+            topFrame.position.set(0, 1.5, 0);
+            topFrame.castShadow = true;
+            group.add(topFrame);
+            
+            group.userData.isGate = true;
+        }
+
+        function createCoin() {
+            const laneIdx = Math.floor(Math.random() * 3);
+            const group = new THREE.Group();
+            const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 24), new THREE.MeshLambertMaterial({ color: 0xFFD700 }));
+            coin.rotation.z = Math.PI / 2;
+            coin.position.y = 1.3;
+            group.add(coin);
+            group.position.set(lanes[laneIdx], 0, -75);
+            scene.add(group);
+            coinsList.push(group);
+        }
+
+        function onKeyDown(e) {
+            keys[e.code] = true;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!isJumping && !isSliding && gameRunning) {
+                    isJumping = true;
+                    jumpVel = 0.32;
+                    jumpStartFrame = frameCount;
+                }
+            }
+            if ((e.code === 'ArrowDown' || e.code === 'KeyS') && !isJumping && gameRunning) {
+                isSliding = true;
+                slideTimer = 0;
+            }
+        }
+
+        function onKeyUp(e) { keys[e.code] = false; }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function checkCollision(a, b) {
+            const box1 = new THREE.Box3().setFromObject(a);
+            const box2 = new THREE.Box3().setFromObject(b);
+            return box1.intersectsBox(box2);
+        }
+
+        function startGame() {
+            gameRunning = true;
+            score = 0; coins = 0; speed = 0.04;
+            lane = 1; isJumping = false; jumpVel = 0;
+            frameCount = 0; groundOffset = 0;
+
+            document.getElementById('score').textContent = 0;
+            document.getElementById('coins').textContent = 0;
+            const highScore = localStorage.getItem('catRunnerHighScore') || '0';
+            document.getElementById('highScoreHud').textContent = highScore;
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('settingsPanel').style.display = 'none';
+            document.getElementById('settingsBtn').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('hud').style.display = 'block';
+
+            if (!bgMusic) initMusic();
+            
+            if (bgMusic && bgMusic.src && !isMusicPlaying) {
+                bgMusic.play().catch(e => {});
+                isMusicPlaying = true;
+            }
+
+            cat.position.set(lanes[lane], 0, 0);
+
+            obstacles.forEach(o => scene.remove(o)); obstacles = [];
+            coinsList.forEach(c => scene.remove(c)); coinsList = [];
+
+            renderer.domElement.focus();
+            animate();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            const finalScore = Math.floor(score);
+            document.getElementById('finalScore').textContent = finalScore;
+            document.getElementById('finalCoins').textContent = coins;
+            
+            let highScore = parseInt(localStorage.getItem('catRunnerHighScore') || '0');
+            document.getElementById('highScore').textContent = highScore;
+            
+            if (finalScore > highScore) {
+                localStorage.setItem('catRunnerHighScore', finalScore.toString());
+                document.getElementById('highScore').textContent = finalScore;
+                document.getElementById('highScoreHud').textContent = finalScore;
+                document.getElementById('newRecord').style.display = 'block';
+                document.getElementById('newRecordScore').textContent = finalScore;
+            }
+            
+            document.getElementById('gameOver').style.display = 'block';
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('settingsBtn').style.display = 'block';
+            
+            if (isMusicPlaying) {
+                toggleMusic();
+            }
+        }
+
+        function restart() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('newRecord').style.display = 'none';
+            document.getElementById('settingsBtn').style.display = 'none';
+            startGame();
+        }
+
+        function closeNewRecord() {
+            document.getElementById('newRecord').style.display = 'none';
+        }
+
+        function animateIdle() {
+            if (gameRunning) return;
+            frameCount++;
+            renderer.render(scene, camera);
+            requestAnimationFrame(animateIdle);
+        }
+
+        function animate() {
+            if (!gameRunning) return;
+            frameCount++;
+
+            score += speed * 12;
+            document.getElementById('score').textContent = Math.floor(score);
+
+            if (speed < 0.08) speed += 0.00003;
+
+            if ((keys['ArrowLeft'] || keys['KeyA']) && canMoveLeft && lane > 0) {
+                lane--;
+                canMoveLeft = false;
+                setTimeout(() => { canMoveLeft = true; }, 180);
+            }
+            if ((keys['ArrowRight'] || keys['KeyD']) && canMoveRight && lane < 2) {
+                lane++;
+                canMoveRight = false;
+                setTimeout(() => { canMoveRight = true; }, 180);
+            }
+
+            const targetX = lanes[lane];
+            cat.position.x += (targetX - cat.position.x) * 0.25;
+
+            if (isJumping) {
+                cat.position.y += jumpVel;
+                jumpVel -= 0.017;
+                
+                if (cat.userData.isStudent && cat.userData.skateboard) {
+                    const skateboard = cat.userData.skateboard;
+                    skateboard.rotation.z += 0.25;
+                }
+                
+                if (cat.position.y <= 0) {
+                    cat.position.y = 0;
+                    isJumping = false;
+                    jumpVel = 0;
+                    if (cat.userData.isStudent && cat.userData.skateboard) {
+                        cat.userData.skateboard.rotation.z = 0;
+                    }
+                }
+            }
+
+            if (cat.userData.isStudent) {
+                const arms = cat.userData.arms || [];
+                const legs = cat.userData.legs || [];
+                const head = cat.userData.head;
+                const body = cat.userData.body;
+                
+                if (isJumping) {
+                    currentAnimState = AnimState.JUMP;
+                    cat.scale.y = 1;
+                    if (body) body.rotation.x = 0.15;
+                    if (head) head.rotation.x = 0.08;
+                    legs.forEach(leg => {
+                        leg.rotation.x = 0.4;
+                        leg.rotation.z = 0;
+                    });
+                    arms.forEach((arm, index) => {
+                        const direction = index === 0 ? 1 : -1;
+                        arm.rotation.x = 0.3 * direction;
+                        arm.rotation.z = 0.2 * direction;
+                    });
+                } else if (isSliding) {
+                    currentAnimState = AnimState.SLIDE;
+                    cat.scale.y = 0.7;
+                    cat.position.y = -0.3;
+                    if (body) body.rotation.x = 0.3;
+                    if (head) head.rotation.x = 0.2;
+                    arms.forEach((arm, index) => {
+                        const direction = index === 0 ? 1 : -1;
+                        arm.rotation.x = Math.PI / 3 * direction;
+                        arm.rotation.z = Math.PI / 6 * direction;
+                    });
+                    legs.forEach(leg => {
+                        leg.rotation.x = -0.2;
+                        leg.rotation.z = 0;
+                    });
+                } else if (gameRunning) {
+                    currentAnimState = AnimState.RUN;
+                    cat.scale.y = 1;
+                    cat.position.y = 0;
+                    
+                    const cycle = animTime;
+                    
+                    legs.forEach((leg, index) => {
+                        const isLeftSide = index % 2 === 0;
+                        const legCycle = cycle + (isLeftSide ? 0 : Math.PI);
+                        leg.rotation.x = Math.sin(legCycle) * 0.4;
+                        leg.rotation.z = Math.cos(legCycle) * 0.15;
+                    });
+                    
+                    arms.forEach((arm, index) => {
+                        const isLeftArm = index === 0;
+                        const armCycle = cycle + (isLeftArm ? Math.PI : 0);
+                        arm.rotation.x = Math.sin(armCycle) * 0.5;
+                        arm.rotation.z = Math.cos(armCycle) * 0.2;
+                        arm.rotation.y = Math.sin(armCycle * 0.8) * 0.15;
+                    });
+                    
+                    if (head) {
+                        head.rotation.x = Math.sin(cycle * 0.5) * 0.1 + Math.sin(cycle * 1.5) * 0.05;
+                        head.rotation.y = Math.cos(cycle * 0.3) * 0.08;
+                        head.rotation.z = Math.sin(cycle * 0.4) * 0.05;
+                    }
+                    
+                    if (body) {
+                        body.rotation.x = Math.sin(cycle * 0.5) * 0.08;
+                        body.rotation.z = Math.sin(cycle * 0.6) * 0.05;
+                        body.position.y = 0.75 + Math.sin(cycle) * 0.03 + Math.sin(breathPhase) * 0.02;
+                    }
+                }
+            }
+
+            // ---------- 角色动画（新加菲猫状态机）----------
+            animTime += speed * RUN_SPEED;
+            if (cat.userData.isCat) {
+                const { legs, head, body } = cat.userData;
+
+                if (isJumping) {
+                    currentAnimState = AnimState.JUMP;
+                    body.rotation.x = 0.2;
+                    head.rotation.x = 0.1;
+                    legs.forEach(leg => {
+                        leg.rotation.x = 0.5;
+                        leg.rotation.z = 0;
+                    });
+                } else if (isSliding) {
+                    currentAnimState = AnimState.SLIDE;
+                    cat.scale.y = 0.6;
+                    body.rotation.x = 0.6;
+                    head.rotation.x = 0.3;
+                    legs.forEach((leg, i) => {
+                        leg.rotation.x = -0.4;
+                        leg.rotation.z = i < 2 ? 0.2 : -0.2;
+                    });
+                } else if (gameRunning) {
+                    currentAnimState = AnimState.RUN;
+                    cat.scale.y = 1;
+                    body.rotation.x = Math.sin(animTime) * 0.08;
+                    head.rotation.x = Math.sin(animTime * 0.7) * 0.05;
+                    legs.forEach((leg, i) => {
+                        const phase = animTime + (i % 2 === 0 ? 0 : Math.PI);
+                        leg.rotation.x = Math.sin(phase) * 0.35;
+                        leg.rotation.z = Math.cos(phase) * 0.15;
+                    });
+                } else {
+                    currentAnimState = AnimState.IDLE;
+                    body.position.y = 0.7 + Math.sin(animTime * 0.5) * 0.03;
+                    head.rotation.y = Math.sin(animTime * 0.3) * 0.08;
+                }
+            }
+
+            if (isSliding) {
+                slideTimer++;
+                if (slideTimer > 60 || !keys['ArrowDown'] && !keys['KeyS']) {
+                    isSliding = false;
+                    slideTimer = 0;
+                    if (cat.userData.isStudent) {
+                        cat.scale.y = 1;
+                        cat.position.y = 0;
+                    }
+                    if (cat.userData.isCat) {
+                        cat.scale.y = 1;
+                    }
+                }
+            }
+
+            breathPhase += 0.02;
+            groundOffset += speed * 18;
+            roadTex.offset.y = (groundOffset % 50) / 50;
+            grassTex.offset.y = (groundOffset % 40) / 40;
+
+            skyMesh.position.z = 20 + (groundOffset * 0.02);
+            if (skyMesh.position.z > 120) skyMesh.position.z -= 200;
+            farSkyMesh.position.z = -80 + (groundOffset * 0.02);
+            if (farSkyMesh.position.z > 120) farSkyMesh.position.z -= 200;
+
+            hills.forEach(h => {
+                h.position.z += speed * 2.5;
+                if (h.position.z > 50) {
+                    h.position.z = -150 - Math.random() * 50;
+                }
+            });
+
+            trees.forEach(t => {
+                t.position.z += speed * 18;
+                if (t.position.z > 60) {
+                    t.position.z = -150 - Math.random() * 50;
+                    t.position.x = (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 6);
+                }
+            });
+
+            if (frameCount % Math.max(35, Math.floor(80 - speed * 200)) === 0) createObstacle();
+            if (frameCount % 50 === 0 && Math.random() > 0.4) createCoin();
+
+            obstacles.forEach(o => {
+                o.position.z += speed * 18;
+                if (o.userData.isGate) {
+                    if (!isSliding && checkCollision(cat, o)) {
+                        gameOver();
+                    }
+                } else {
+                    if (checkCollision(cat, o)) {
+                        gameOver();
+                    }
+                }
+                if (o.position.z > 15) scene.remove(o);
+            });
+            obstacles = obstacles.filter(o => o.position.z <= 15);
+
+            coinsList.forEach(c => {
+                c.position.z += speed * 18;
+                c.rotation.y += 0.08;
+                if (checkCollision(cat, c)) {
+                    coins++;
+                    score += 50;
+                    document.getElementById('coins').textContent = coins;
+                    scene.remove(c);
+                }
+                if (c.position.z > 15) scene.remove(c);
+            });
+            coinsList = coinsList.filter(c => c.position.z <= 15);
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+
+        init();
+    </script>
+</body>
+</html>
